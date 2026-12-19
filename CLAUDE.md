@@ -36,3 +36,8 @@ npx expo install <package>  # add a dependency (not npm install <package>)
 - **Tab bar overlap**: the tab bar overlays content, so screens add `BottomTabInset` to their bottom padding (it is 0 on web).
 - **Imports**: `@/*` maps to `src/*`, and `@/assets/*` to `assets/*`.
 - **Enabled experiments** (`app.json`): typed routes and React Compiler.
+
+## Skills & Outils installés
+- Pour toute interface, animation ou composant UI, respecte les skills de design dans `.claude/skills/` (style Apple / mobile soigné).
+- Utilise `ponytail` pour limiter la consommation de tokens.
+- Utilise `agent-device` pour tester l'application et détecter les bugs côté utilisateur.
