@@ -45,3 +45,5 @@ export { default as X } from 'lucide-react-native/icons/x';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as Calendar } from 'lucide-react-native/icons/calendar';
 export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
+export { default as CreditCard } from 'lucide-react-native/icons/credit-card';
+export { default as Wrench } from 'lucide-react-native/icons/wrench';

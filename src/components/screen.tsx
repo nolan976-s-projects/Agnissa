@@ -28,21 +28,24 @@ interface HeaderProps {
   title?: string;
   /** Croix pour un parcours à abandonner, flèche pour une page. */
   close?: boolean;
+  hideBack?: boolean;
   onBack?: () => void;
   right?: ReactNode;
 }
 
-export function Header({ title, close, onBack = goBack, right }: HeaderProps) {
+export function Header({ title, close, hideBack, onBack = goBack, right }: HeaderProps) {
   const { top } = useSafeAreaInsets();
   return (
     <View style={[styles.header, { paddingTop: top + 4 }]}>
       <View style={styles.side}>
-        <IconButton
-          icon={close ? X : ChevronLeft}
-          size={26}
-          label={close ? 'Fermer' : 'Retour'}
-          onPress={onBack}
-        />
+        {!hideBack && (
+          <IconButton
+            icon={close ? X : ChevronLeft}
+            size={26}
+            label={close ? 'Fermer' : 'Retour'}
+            onPress={onBack}
+          />
+        )}
       </View>
       <AppText
         variant="strong"

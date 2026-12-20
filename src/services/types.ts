@@ -63,7 +63,9 @@ export interface ReviewView extends Review {
 
 export interface PersonView extends PersonSummary {
   memberSince: string;
-  jobber: (JobberProfile & { favorite: boolean }) | null;
+  jobber: JobberProfile | null;
+  /** Jobber favori, ou prestataire suivi. */
+  favorite: boolean;
   prestataire: PrestataireProfile | null;
   services: Service[];
   listings: ListingView[];

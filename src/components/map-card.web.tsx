@@ -29,7 +29,7 @@ const houses = [
 const SPAN = 0.012;
 
 /** react-native-maps n'existe pas sur le web : on affiche la carte dessinée de la maquette. */
-export function MapCard({ point, label, height = 190, onChange }: MapCardProps) {
+export function MapCard({ point, label, height = 190, placed = true, onChange }: MapCardProps) {
   const { colors } = useTheme();
   const [size, setSize] = useState({ width: 1, height: 1 });
   const [pin, setPin] = useState({ x: 0.58, y: 0.5 });
@@ -39,8 +39,9 @@ export function MapCard({ point, label, height = 190, onChange }: MapCardProps) 
       accessibilityLabel={`Carte : ${label}`}
       onLayout={(event) => setSize(event.nativeEvent.layout)}
       onPress={(event) => {
-        const { locationX, locationY } = event.nativeEvent;
-        const next = { x: locationX / size.width, y: locationY / size.height };
+        // Sur le web, le clic donne `offsetX` et non `locationX`.
+        const { offsetX, offsetY } = event.nativeEvent as unknown as MouseEvent;
+        const next = { x: offsetX / size.width, y: offsetY / size.height };
         setPin(next);
         onChange?.({
           latitude: point.latitude - (next.y - pin.y) * SPAN,
@@ -76,9 +77,11 @@ export function MapCard({ point, label, height = 190, onChange }: MapCardProps) 
             />
           ))}
         </Svg>
-        <View style={[styles.pin, { left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }]}>
-          <Pin />
-        </View>
+        {placed && (
+          <View style={[styles.pin, { left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }]}>
+            <Pin />
+          </View>
+        )}
       </View>
       <Badge label={label} style={styles.label} />
     </Pressable>

@@ -22,6 +22,8 @@ export interface MapCardProps {
   /** Nom du lieu, affiché sur la carte. */
   label: string;
   height?: number;
+  /** Faux tant que le point n'est pas choisi : la carte montre la commune, sans repère. */
+  placed?: boolean;
   /** Permet de placer le point. Sans elle, la carte est fixe. */
   onChange?: (point: { latitude: number; longitude: number }) => void;
 }

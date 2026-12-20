@@ -551,7 +551,7 @@ export function createSeed(now = new Date()): DemoDb {
     ME,
     'cleaning',
     "Ménage d'une maison",
-    new Date(Math.floor((now.getTime() - 5 * HOUR) / HOUR) * HOUR).toISOString(),
+    onDay(-1, 14),
     hourly(3),
     ['Cavani', 'Mamoudzou'],
     { photos: ['kitchen'], details: 'Grand ménage de la maison.' },

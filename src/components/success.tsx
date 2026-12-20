@@ -3,14 +3,19 @@ import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { ImageRef } from '@/domain/types';
 import { GUTTER } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { AppText } from './app-text';
-import { Icon } from './icon';
+import { Avatar } from './avatar';
+import { Icon, type IconProps } from './icon';
 import { Check } from './icons';
 
 interface SuccessProps {
+  /** Photo de la personne concernée, au-dessus du titre. */
+  person?: { name: string; avatar: ImageRef | null };
+  icon?: IconProps['icon'];
   title: string;
   body: string;
   /** Boutons. */
@@ -18,7 +23,7 @@ interface SuccessProps {
 }
 
 /** Page de fin d'un parcours : coche, titre, suite possible. */
-export function Success({ title, body, children }: SuccessProps) {
+export function Success({ title, body, person, icon = Check, children }: SuccessProps) {
   const { colors } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
   useEffect(() => {
@@ -27,7 +32,21 @@ export function Success({ title, body, children }: SuccessProps) {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: top }]}>
       <View style={styles.main} accessibilityLiveRegion="polite">
-        <Icon icon={Check} size={48} color="success" />
+        {person ? (
+          <View style={styles.person}>
+            <Avatar person={person} size={96} />
+            <View
+              style={[
+                styles.check,
+                { backgroundColor: colors.success, borderColor: colors.background },
+              ]}
+            >
+              <Icon icon={Check} size={18} color="onAccent" />
+            </View>
+          </View>
+        ) : (
+          <Icon icon={icon} size={48} color={icon === Check ? 'successText' : 'primary'} />
+        )}
         <AppText variant="h1">{title}</AppText>
         <AppText variant="body" color="secondary">
           {body}
@@ -42,4 +61,16 @@ const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: GUTTER },
   main: { flex: 1, justifyContent: 'center', gap: 12 },
   footer: { gap: 10, paddingTop: 12 },
+  person: { alignSelf: 'flex-start' },
+  check: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 34,
+    height: 34,
+    borderWidth: 3,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

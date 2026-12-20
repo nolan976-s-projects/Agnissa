@@ -1,20 +1,18 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { formatDuration, formatPrice, formatWhen } from '@/domain/format';
+import { formatDuration, formatWhen } from '@/domain/format';
 import { placeLabel } from '@/domain/communes';
-import type { JobberSummary, ListingView } from '@/services';
+import type { ListingView } from '@/services';
 import { radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { AppText } from './app-text';
-import { Avatar, Photo } from './avatar';
-import { Badge, badgeOf } from './badge';
-import { Button } from './button';
+import { Photo } from './avatar';
+import { Badge } from './badge';
 import { Icon } from './icon';
 import { ChevronRight } from './icons';
 import { usePhotoOrigin } from './photo-hero';
-import { RatingLine } from './stars';
 import { Tap } from './tap';
 
 /** Carte d'annonce d'une rangée de l'accueil jobber. */
@@ -91,40 +89,6 @@ export function ListingRow({ listing }: { listing: ListingView }) {
   );
 }
 
-/** Carte d'un jobber avec qui on a déjà travaillé. */
-export function JobberCard({ jobber, onHire }: { jobber: JobberSummary; onHire: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <View
-      style={[
-        styles.card,
-        styles.jobber,
-        { backgroundColor: colors.surface, borderColor: colors.line },
-      ]}
-    >
-      <Tap
-        accessibilityLabel={`Voir le profil de ${jobber.name}`}
-        onPress={() => router.push({ pathname: '/person/[id]', params: { id: jobber.id } })}
-        style={styles.jobberHead}
-      >
-        <Avatar person={jobber} size={52} />
-        <View style={styles.flex}>
-          <AppText variant="strong">{jobber.name}</AppText>
-          <AppText variant="secondary" color="secondary" numberOfLines={1}>
-            {jobber.trade}
-          </AppText>
-        </View>
-      </Tap>
-      <View style={styles.meta0}>
-        <Badge label={badgeOf(jobber)} />
-        <AppText variant="label">{formatPrice(jobber.hourlyRate, 'hourly')}</AppText>
-      </View>
-      <RatingLine rating={jobber.rating} />
-      <Button small variant="secondary" title="Proposer un job" onPress={onHire} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   card: { overflow: 'hidden', borderWidth: 1, borderRadius: radius.card },
@@ -139,7 +103,6 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     borderTopWidth: 1,
   },
-  meta0: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   row: {
     minHeight: 80,
     flexDirection: 'row',
@@ -149,6 +112,4 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   thumb: { width: 56, height: 56, borderRadius: radius.small },
-  jobber: { width: 240, gap: 10, padding: 14 },
-  jobberHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

@@ -136,6 +136,12 @@ export const plural = (count: number, singular: string, many = `${singular}s`): 
 export const formatDuration = (pricing: Pricing): string =>
   pricing.kind === 'fixed' ? 'Forfait' : plural(pricing.hours, 'heure');
 
+/** « 3 heures à 18 €/h », ou « Forfait ». `price` : prix total du travail. */
+export const pricingLabel = (pricing: Pricing, price: Cents): string =>
+  pricing.kind === 'fixed'
+    ? 'Forfait'
+    : `${formatDuration(pricing)} à ${formatPrice(Math.round(price / pricing.hours), 'hourly')}`;
+
 /** « il y a 2 h », « hier », « il y a 3 jours » */
 export function formatAgo(date: IsoDate, now = new Date()): string {
   const minutes = Math.floor((now.getTime() - Date.parse(date)) / 60_000);

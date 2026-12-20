@@ -8,7 +8,7 @@ import { Badge } from './badge';
 import { Pin, type MapCardProps } from './map-pin';
 
 /** Carte avec un point. On touche la carte, ou on glisse le point, pour le déplacer. */
-export function MapCard({ point, label, height = 190, onChange }: MapCardProps) {
+export function MapCard({ point, label, height = 190, placed = true, onChange }: MapCardProps) {
   const { colors, dark } = useTheme();
   return (
     <View
@@ -29,14 +29,16 @@ export function MapCard({ point, label, height = 190, onChange }: MapCardProps) 
         toolbarEnabled={false}
         onPress={onChange && ((event) => onChange(event.nativeEvent.coordinate))}
       >
-        <Marker
-          coordinate={point}
-          anchor={{ x: 0.5, y: 1 }}
-          draggable={Boolean(onChange)}
-          onDragEnd={onChange && ((event) => onChange(event.nativeEvent.coordinate))}
-        >
-          <Pin />
-        </Marker>
+        {placed && (
+          <Marker
+            coordinate={point}
+            anchor={{ x: 0.5, y: 1 }}
+            draggable={Boolean(onChange)}
+            onDragEnd={onChange && ((event) => onChange(event.nativeEvent.coordinate))}
+          >
+            <Pin />
+          </Marker>
+        )}
       </MapView>
       <Badge label={label} style={styles.label} />
     </View>

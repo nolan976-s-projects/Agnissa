@@ -112,6 +112,27 @@ export function RowsSkeleton({ count = 5 }: { count?: number }) {
   );
 }
 
+/** Chargement ou erreur d'une page de détail, en attendant ses données. */
+export function PageStates({
+  query,
+  errorTitle,
+}: {
+  query: { isError: boolean; refetch: () => unknown };
+  errorTitle: string;
+}) {
+  if (query.isError) return <ErrorMessage title={errorTitle} onRetry={query.refetch} />;
+  return (
+    <Skeleton>
+      <View style={styles.page}>
+        <Block height={88} round={radius.card} />
+        <Block width="72%" height={20} />
+        <Block width="48%" height={16} />
+        <Block height={180} round={radius.card} />
+      </View>
+    </Skeleton>
+  );
+}
+
 interface ListStatesProps<T> {
   query: ListQuery<T>;
   errorTitle: string;
@@ -141,6 +162,7 @@ export function ListStates<T>({
 }
 
 const styles = StyleSheet.create({
+  page: { gap: 16 },
   message: { gap: 8, paddingTop: 64, paddingBottom: 24, paddingHorizontal: GUTTER },
   body: { alignSelf: 'center', maxWidth: 310, marginBottom: 16 },
   actions: { gap: 10 },

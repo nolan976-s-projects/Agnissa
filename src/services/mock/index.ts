@@ -223,7 +223,8 @@ export const mockServices: Services = {
         return {
           ...summary,
           memberSince: user.memberSince,
-          jobber: jobber ? { ...jobber, favorite: d.favorites.includes(id) } : null,
+          jobber: jobber ?? null,
+          favorite: d.favorites.includes(id),
           prestataire: d.prestataires.find((p) => p.userId === id) ?? null,
           services: d.services.filter((s) => s.jobberId === id && s.online),
           listings: d.listings
