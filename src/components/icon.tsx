@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
+import { View } from 'react-native';
 
 import type { ColorName } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
@@ -14,13 +15,13 @@ export interface IconProps {
 export function Icon({ icon: Glyph, size = 24, color = 'text', filled }: IconProps) {
   const { colors } = useTheme();
   return (
-    <Glyph
-      size={size}
-      color={colors[color]}
-      strokeWidth={1.8}
-      fill={filled ? colors[color] : 'none'}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-    />
+    <View aria-hidden>
+      <Glyph
+        size={size}
+        color={colors[color]}
+        strokeWidth={1.8}
+        fill={filled ? colors[color] : 'none'}
+      />
+    </View>
   );
 }

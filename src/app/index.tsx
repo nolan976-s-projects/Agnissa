@@ -1,13 +1,9 @@
-import { View } from 'react-native';
+import { Redirect } from 'expo-router';
 
-import { AppText } from '@/components/app-text';
+import { homeOf, useSession } from '@/state/session';
 
+/** Premier lancement : la présentation. Ensuite : l'accueil du dernier mode utilisé. */
 export default function Index() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <AppText variant="h1" color="primary">
-        Agnissa
-      </AppText>
-    </View>
-  );
+  const mode = useSession((s) => s.mode);
+  return <Redirect href={mode ? homeOf(mode) : '/welcome'} />;
 }
