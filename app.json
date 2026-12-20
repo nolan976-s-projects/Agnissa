@@ -47,7 +47,8 @@
           "cameraPermission": "Agnissa utilise l’appareil photo pour vos documents et vos annonces.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
