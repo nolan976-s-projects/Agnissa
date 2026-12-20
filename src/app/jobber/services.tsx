@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
@@ -8,6 +8,7 @@ import { Plus } from '@/components/icons';
 import { Screen } from '@/components/screen';
 import { ListStates } from '@/components/states';
 import { Tap } from '@/components/tap';
+import { OnOff } from '@/components/toggle';
 import { formatPrice } from '@/domain/format';
 import type { Service } from '@/domain/types';
 import { useAction } from '@/hooks/use-action';
@@ -40,14 +41,7 @@ function ServiceCard({ service }: { service: Service }) {
         </AppText>
       </View>
       <View style={[styles.bottom, { borderTopColor: colors.line }]}>
-        <Switch
-          accessibilityLabel={`En ligne : ${service.title}`}
-          value={online}
-          onValueChange={toggle.mutate}
-          trackColor={{ true: colors.accent, false: colors.disabled }}
-          thumbColor="#FFFFFF"
-          ios_backgroundColor={colors.disabled}
-        />
+        <OnOff label={`En ligne : ${service.title}`} value={online} onChange={toggle.mutate} />
         <AppText variant="label" color={online ? 'primary' : 'secondary'} style={styles.flex}>
           {online ? 'En ligne' : 'En pause'}
         </AppText>

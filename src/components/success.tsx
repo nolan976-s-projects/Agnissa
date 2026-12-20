@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ImageRef } from '@/domain/types';
-import { GUTTER } from '@/theme/tokens';
+import { GUTTER, type ColorName } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
 import { AppText } from './app-text';
@@ -16,19 +16,28 @@ interface SuccessProps {
   /** Photo de la personne concernée, au-dessus du titre. */
   person?: { name: string; avatar: ImageRef | null };
   icon?: IconProps['icon'];
+  iconColor?: ColorName;
   title: string;
   body: string;
   /** Boutons. */
   children: ReactNode;
 }
 
-/** Page de fin d'un parcours : coche, titre, suite possible. */
-export function Success({ title, body, person, icon = Check, children }: SuccessProps) {
+/** Page de fin ou d'attente d'un parcours : icône, titre, suite possible. */
+export function Success({
+  title,
+  body,
+  person,
+  icon = Check,
+  iconColor = 'successText',
+  children,
+}: SuccessProps) {
   const { colors } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
+  const good = iconColor === 'successText';
   useEffect(() => {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-  }, []);
+    if (good) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  }, [good]);
   return (
     <View style={[styles.screen, { backgroundColor: colors.background, paddingTop: top }]}>
       <View style={styles.main} accessibilityLiveRegion="polite">
@@ -45,7 +54,7 @@ export function Success({ title, body, person, icon = Check, children }: Success
             </View>
           </View>
         ) : (
-          <Icon icon={icon} size={48} color={icon === Check ? 'successText' : 'primary'} />
+          <Icon icon={icon} size={48} color={iconColor} />
         )}
         <AppText variant="h1">{title}</AppText>
         <AppText variant="body" color="secondary">

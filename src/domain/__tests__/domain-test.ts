@@ -24,6 +24,7 @@ import {
   formatTimeLeft,
   formatWhen,
   mayotteDate,
+  ofName,
 } from '../format';
 import { CONTACT_BAN, LEGAL_WARNING_BODY } from '../legal';
 import {
@@ -244,5 +245,13 @@ describe('formulaires', () => {
     };
     expect(signUpSchema.safeParse(form).success).toBe(true);
     expect(signUpSchema.safeParse({ ...form, accepted: false }).success).toBe(false);
+  });
+});
+
+describe('prénoms', () => {
+  it('élide devant une voyelle', () => {
+    expect(ofName('Ibrahim')).toBe("d'Ibrahim");
+    expect(ofName('Echati')).toBe("d'Echati");
+    expect(ofName('Faïza')).toBe('de Faïza');
   });
 });

@@ -1,4 +1,4 @@
-import { Switch, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { useTheme } from '@/theme/use-theme';
 
@@ -14,9 +14,27 @@ interface ToggleProps {
   onChange: (value: boolean) => void;
 }
 
+// Sur le web, la pastille active a sa propre couleur, absente des types de React Native.
+const webThumb = Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : null;
+
+/** Interrupteur seul, aux couleurs d'Agnissa. */
+export function OnOff({ label, value, onChange }: Omit<ToggleProps, 'helper'>) {
+  const { colors } = useTheme();
+  return (
+    <Switch
+      accessibilityLabel={label}
+      value={value}
+      onValueChange={onChange}
+      trackColor={{ true: colors.accent, false: colors.disabled }}
+      thumbColor="#FFFFFF"
+      ios_backgroundColor={colors.disabled}
+      {...webThumb}
+    />
+  );
+}
+
 /** Ligne avec interrupteur. */
 export function Toggle({ label, helper, value, onChange }: ToggleProps) {
-  const { colors } = useTheme();
   return (
     <View style={styles.row}>
       <View style={styles.flex}>
@@ -27,14 +45,7 @@ export function Toggle({ label, helper, value, onChange }: ToggleProps) {
           </AppText>
         )}
       </View>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={onChange}
-        trackColor={{ true: colors.accent, false: colors.disabled }}
-        thumbColor="#FFFFFF"
-        ios_backgroundColor={colors.disabled}
-      />
+      <OnOff label={label} value={value} onChange={onChange} />
     </View>
   );
 }

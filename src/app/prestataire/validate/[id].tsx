@@ -84,6 +84,7 @@ export default function Validate() {
     return (
       <Success
         icon={Lock}
+        iconColor="primary"
         title="Problème signalé"
         body={`Votre argent reste gardé et la validation automatique est arrêtée. Vous pouvez aussi en parler directement avec ${jobber.name}.`}
       >

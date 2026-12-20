@@ -2,7 +2,7 @@ import { canBeChosen, canBeJobber, canCancelForFree, transition } from '@/domain
 import { categoryById } from '@/domain/categories';
 import { normalize } from '@/domain/communes';
 import { formatWhenInline } from '@/domain/format';
-import type { Id, Message } from '@/domain/types';
+import type { Id, Message, Mode } from '@/domain/types';
 import { JACARANDA, ME } from '@/mocks/people';
 import { createSeed, type DemoDb } from '@/mocks/seed';
 
@@ -81,6 +81,13 @@ function postMessage(draft: DemoDb, bookingId: Id, text: string, voice?: Message
   schedule(draft, 1.5, { type: 'reply', bookingId, text: `C'est noté, à ${when}.` });
   if (booking.prestataireId === ME) schedule(draft, 7, { type: 'finish', bookingId });
 }
+
+/** Un avis sans commentaire compte dans la note, mais n'est pas listé. */
+const reviewsOf = (d: DemoDb, id: Id, mode: Mode) =>
+  d.reviews
+    .filter((r) => r.subjectId === id && r.subjectMode === mode && r.comment)
+    .sort(byNewest)
+    .map((r) => reviewView(d, r));
 
 export const mockServices: Services = {
   auth: {
@@ -230,11 +237,7 @@ export const mockServices: Services = {
           listings: d.listings
             .filter((l) => l.authorId === id && l.status === 'published')
             .map((l) => listingView(d, l)),
-          // Un avis sans commentaire compte dans la note, mais n'est pas listé.
-          reviews: d.reviews
-            .filter((r) => r.subjectId === id && r.subjectMode === role && r.comment)
-            .sort(byNewest)
-            .map((r) => reviewView(d, r)),
+          reviews: reviewsOf(d, id, role),
           conversationId:
             d.bookings
               .filter((b) => b.status !== 'cancelled')
@@ -469,6 +472,7 @@ export const mockServices: Services = {
         phone: d.contact?.phone ?? '',
         email: d.contact?.email ?? '',
       })),
+    reviews: (mode) => read((d) => reviewsOf(d, ME, mode)),
     updateUser: async (patch) => update((d) => void Object.assign(me(d), patch)),
     updateJobber: async (patch) => update((d) => void Object.assign(myJobber(d), patch)),
     updatePrestataire: async (patch) => update((d) => void Object.assign(myPrestataire(d), patch)),

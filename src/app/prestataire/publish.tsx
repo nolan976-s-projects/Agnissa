@@ -17,6 +17,7 @@ import {
   WhereStep,
 } from '@/components/publish-steps';
 import { goBack, Header, Screen } from '@/components/screen';
+import { StepBar } from '@/components/step-bar';
 import { Success } from '@/components/success';
 import { emptyDraft, missingIn, toListingDraft, type Draft } from '@/domain/draft';
 import type { CategoryId } from '@/domain/types';
@@ -24,7 +25,6 @@ import { useAccount } from '@/hooks/use-account';
 import { useAction } from '@/hooks/use-action';
 import { services } from '@/services';
 import { duration } from '@/theme/tokens';
-import { useTheme } from '@/theme/use-theme';
 
 const titles = [
   'De quoi avez-vous besoin ?',
@@ -37,7 +37,6 @@ const titles = [
 const LAST = titles.length;
 
 export default function Publish() {
-  const { colors } = useTheme();
   const { category, invite } = useLocalSearchParams<{ category?: CategoryId; invite?: string }>();
   const account = useAccount();
   const invited = useQuery({
@@ -129,16 +128,7 @@ export default function Publish() {
               onBack={back}
               right={!editing && <IconButton icon={X} label="Fermer" onPress={goBack} />}
             />
-            {!editing && (
-              <View style={[styles.track, { backgroundColor: colors.soft }]}>
-                <View
-                  style={[
-                    styles.bar,
-                    { width: `${(step / LAST) * 100}%`, backgroundColor: colors.primary },
-                  ]}
-                />
-              </View>
-            )}
+            {!editing && <StepBar step={step} count={LAST} />}
           </View>
         }
         footer={
@@ -192,8 +182,6 @@ export default function Publish() {
 }
 
 const styles = StyleSheet.create({
-  track: { height: 4, marginHorizontal: 20, borderRadius: 2, overflow: 'hidden' },
-  bar: { height: 4, borderRadius: 2 },
   step: { gap: 20 },
   title: { gap: 4 },
 });

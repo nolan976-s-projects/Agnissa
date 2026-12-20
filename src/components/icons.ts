@@ -46,4 +46,8 @@ export { default as House } from 'lucide-react-native/icons/house';
 export { default as Calendar } from 'lucide-react-native/icons/calendar';
 export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
 export { default as CreditCard } from 'lucide-react-native/icons/credit-card';
+export { default as Building } from 'lucide-react-native/icons/building-2';
+export { default as Gauge } from 'lucide-react-native/icons/gauge';
+export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
+export { default as Layers } from 'lucide-react-native/icons/layers';
 export { default as Wrench } from 'lucide-react-native/icons/wrench';

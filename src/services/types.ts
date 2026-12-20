@@ -236,6 +236,8 @@ export interface WalletService {
 
 export interface ProfileService {
   account(): Promise<AccountView>;
+  /** Avis reçus dans un mode. */
+  reviews(mode: Mode): Promise<ReviewView[]>;
   updateUser(patch: Partial<Pick<User, 'avatar'>>): Promise<void>;
   updateJobber(patch: Partial<JobberProfile>): Promise<void>;
   updatePrestataire(patch: Partial<Pick<PrestataireProfile, 'bio'>>): Promise<void>;

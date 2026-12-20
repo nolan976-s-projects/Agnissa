@@ -44,6 +44,8 @@ export function Row({
   titleColor,
 }: RowProps) {
   const { colors } = useTheme();
+  // Ligne de menu : une icône et un titre simple.
+  const menu = icon !== undefined && !subtitle;
   const content = (
     <>
       {person ? (
@@ -54,7 +56,7 @@ export function Row({
         icon && <Icon icon={icon} size={22} color={titleColor ?? 'primary'} />
       )}
       <View style={styles.texts}>
-        <AppText variant="strong" color={titleColor}>
+        <AppText variant={menu ? 'body' : 'strong'} color={titleColor}>
           {title}
         </AppText>
         {subtitle ? (
@@ -68,8 +70,14 @@ export function Row({
           </AppText>
         ) : null}
       </View>
-      {value && <AppText variant="strong">{value}</AppText>}
-      {right ?? (onPress && <Icon icon={ChevronRight} size={20} color="secondary" />)}
+      {value && (
+        <AppText variant={menu ? 'secondary' : 'strong'} color={menu ? 'secondary' : 'text'}>
+          {value}
+        </AppText>
+      )}
+      {right !== undefined
+        ? right
+        : onPress && <Icon icon={ChevronRight} size={20} color="secondary" />}
     </>
   );
   const style = [
