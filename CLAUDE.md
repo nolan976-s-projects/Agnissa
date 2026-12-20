@@ -6,13 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Agnissa: an app for at-home services for individuals ("Services à particulier à domicile"), targeting iOS, Android and web.
 
-The Expo app lives in the `agnissa/` subdirectory, not at the repo root. Run every npm/npx command from there. `agnissa/AGENTS.md` (imported by `agnissa/CLAUDE.md`) holds the Expo rules: read it before writing Expo, EAS or React Native code, in particular its requirement to check the versioned Expo docs rather than rely on memory.
+The Expo app lives at the repo root: run every npm/npx command from there. `AGENTS.md` (imported below) holds the Expo rules: read it before writing Expo, EAS or React Native code, in particular its requirement to check the versioned Expo docs rather than rely on memory.
+
+@AGENTS.md
 
 The code is still the `create-expo-app` starter: the Home and Explore screens are demo content, and there is no backend, data layer or auth yet.
 
 ## Commands
 
-From `agnissa/`:
+From the repo root:
 
 ```bash
 npm install
@@ -40,4 +42,3 @@ npx expo install <package>  # add a dependency (not npm install <package>)
 ## Skills & Outils installés
 - Pour toute interface, animation ou composant UI, respecte les skills de design dans `.claude/skills/` (style Apple / mobile soigné).
 - Utilise `ponytail` pour limiter la consommation de tokens.
-- Utilise `agent-device` pour tester l'application et détecter les bugs côté utilisateur.
