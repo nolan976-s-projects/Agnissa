@@ -37,43 +37,66 @@ Exemple : 3 h à 15 €/h font 45 €. Le prestataire paie 49,50 € et le jobbe
 - **Interdiction de contacter l'autre ou de payer en dehors d'Agnissa.** Un rappel l'affiche sur la candidature, le profil et chaque nouvelle conversation.
 - **Annulation gratuite** par le prestataire jusqu'à 24 h avant la prestation.
 
-## Statuts des comptes
-
-- **Jobber particulier**, par défaut : plafonds fixés par Agnissa (montant encaissé sur 12 mois glissants, nombre de prestations par mois). Une alerte apparaît à 80 % du plafond. Une fois le plafond atteint, le jobber doit passer professionnel pour continuer.
-- **Jobber professionnel** : uniquement une entreprise individuelle (micro-entreprise ou EI) dont le dirigeant est la personne vérifiée du compte. Il fournit SIRET, justificatif d'immatriculation et IBAN. Il n'a plus de plafond et ses factures sont faites automatiquement.
-- **Prestataire particulier** ou **prestataire entreprise**. Une entreprise renseigne son SIRET et reçoit des factures à son nom. Une entreprise ne peut pas être jobber.
-
-Un avertissement légal en rouge rappelle l'obligation de choisir le statut professionnel quand on agit à titre professionnel (art. L121-4 et L132-2 du Code de la consommation, art. L8224-1 du Code du travail).
-
-## Écrans principaux
-
-- **Mode Prestataire** : Accueil (tableau de bord), Trouver (recherche de jobbers), Publier, Mes annonces, Profil.
-- **Mode Jobber** : Accueil (annonces par rangées : près de chez vous, dans votre domaine, autre chose), Prestations (agenda et historique), Publier (mes services), Messages, Profil.
-- **Écrans communs** : présentation, choix du mode, connexion, inscription, détail d'une annonce, profils, candidature, récapitulatif et paiement, conversation (texte et vocal), suivi, validation, avis, portefeuille, vérification d'identité, passage en professionnel, paramètres (clair ou sombre, notifications, compte).
-
-## Maquette
-
-La maquette de référence est sur Claude Design : « Agnissa, maquette v0 ». Elle contient 33 écrans en clair et en sombre, ainsi que les états vide, chargement, erreur et hors connexion. Elle sert de référence visuelle et fonctionnelle, pas de code à reprendre.
-
-## Technique
-
-- **Application** : iOS et Android en React Native, avec la dernière version d'Expo (TypeScript, Expo Router).
-- **Base de données, authentification, fichiers et messagerie temps réel** : Supabase (projet pas encore créé).
-- **Paiements, argent gardé et versements** : Stripe (Stripe Connect pour les jobbers). Stripe accepte les entreprises de Mayotte, avec la France comme pays.
-
-Les détails et les règles de développement sont dans [CLAUDE.md](CLAUDE.md).
-
 ## Statut
 
-- La conception est terminée : maquette v0, corrections en cours.
-- **Phase 1, en cours** : front end seul, avec des données et des images fictives, pour avoir un premier aperçu de l'app. Pas encore de Supabase ni de Stripe réels.
+- **Phase 1, faite** : front end complet, avec des données et des images fictives. Aucune clé, aucun serveur : le paiement, les vérifications et les réponses des autres personnes sont simulés.
 - **Phase 2** : brancher Supabase et Stripe.
 
-## Lancer le projet (phase 1)
+## Lancer le projet
 
 ```bash
 npm install
 npx expo start
 ```
 
-Ensuite, ouvrir l'app dans Expo Go, ou dans un simulateur iOS ou Android.
+Ouvrir ensuite l'app dans Expo Go (iOS ou Android), ou dans un simulateur.
+
+Avant chaque commit : `npm run typecheck`, `npm run lint` et `npm test`.
+
+### La démo
+
+Tout ce qu'on fait est gardé sur le téléphone. Les autres personnes répondent seules, en quelques secondes :
+
+- des candidats arrivent 5 secondes après la publication d'une annonce ;
+- une candidature est acceptée et payée après 8 secondes, **si l'identité est vérifiée** ;
+- le jobber répond, puis termine le travail, après le premier message du prestataire ;
+- l'identité et le dossier professionnel sont validés après 6 secondes.
+
+À savoir :
+
+- un SIRET qui finit par 9 est celui d'une société, les autres sont des entreprises individuelles ;
+- **Paramètres → Réinitialiser la démo** revient au point de départ ;
+- **Paramètres → Galerie des états**, en développement seulement, force chaque liste en vide, chargement, erreur ou hors connexion, et change l'identité, le statut professionnel et les plafonds.
+
+## Structure
+
+| Dossier | Contenu |
+|---|---|
+| `src/app/` | Écrans et navigation (Expo Router) : `jobber/`, `prestataire/` et les écrans communs |
+| `src/components/` | Interface réutilisable |
+| `src/theme/` | Couleurs claires et sombres, rayons, durées |
+| `src/domain/` | Types et règles métier, en fonctions pures testées |
+| `src/services/` | Accès aux données : contrat dans `types.ts`, version de démo dans `mock/` |
+| `src/state/` | Session et préférences, gardées sur le téléphone |
+| `src/mocks/`, `assets/mock/` | Données, portraits et photos fictifs |
+
+## Brancher Supabase et Stripe (phase 2)
+
+Les écrans ne connaissent que `src/services/types.ts`. Ils n'ont pas à changer.
+
+1. Créer `src/services/supabase/`, avec une implémentation de l'interface `Services`.
+2. Remplacer `mockServices` par cette version dans `src/services/index.ts`. On peut avancer service par service : `{ ...mockServices, listings: supabaseListings }`.
+3. Relier `subscribe` au temps réel de Supabase : l'app relit ses données à chaque appel.
+4. Envoyer les photos et les vocaux dans Supabase Storage. Aujourd'hui, ce sont des fichiers du téléphone.
+5. Supprimer `src/mocks/`, `assets/mock/`, `src/services/mock/`, le service `demo` et la galerie des états.
+
+Points à ne pas rater :
+
+- **Le serveur décide.** Les frais, les plafonds, l'identité vérifiée et les changements de statut doivent être revérifiés côté serveur. `src/domain/` peut y être repris tel quel.
+- **L'adresse exacte** ne doit quitter le serveur qu'après le paiement, et jamais avec une simple annonce.
+- **Stripe** : remplacer la carte fictive de `src/app/prestataire/checkout/` par la feuille de paiement Stripe, garder l'argent puis le verser avec Stripe Connect. Les clés secrètes restent sur le serveur.
+- **La validation automatique à 48 h** est faite par l'app dans la démo. Il faudra une tâche planifiée sur le serveur.
+- **Carte** : Android demande une clé Google Maps pour l'app publiée. Expo Go fonctionne sans.
+- **Appels** : l'écran est simulé. Le numéro masqué demande un opérateur de téléphonie.
+
+Les questions encore ouvertes sont marquées `TODO(décision)` dans le code.

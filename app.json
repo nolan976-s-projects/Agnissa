@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "agnissa",
+    "name": "Agnissa",
     "slug": "agnissa",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,7 +20,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -28,11 +28,27 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#0B2C5F",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Agnissa utilise le micro pour enregistrer vos messages vocaux.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Agnissa ouvre vos photos pour les ajouter à vos annonces et à votre profil.",
+          "cameraPermission": "Agnissa utilise l’appareil photo pour vos documents et vos annonces.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
