@@ -12,10 +12,12 @@ import { toast } from '@/components/toast';
 
 /** En dessous, on considère que la personne a juste touché le micro. */
 const MIN_SECONDS = 1;
+/** Glissement vers la gauche qui annule l'enregistrement. */
+const CANCEL_AT = -90;
 
 /**
  * Enregistre un vocal sur le téléphone. `start` quand le doigt se pose, `finish` quand il se lève.
- * `finish(false)` annule.
+ * `slide` suit le glissement : assez loin à gauche, lever le doigt annule au lieu d'envoyer.
  */
 export function useVoiceRecorder(onRecorded: (voice: { uri: string; seconds: number }) => void) {
   const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, directory: 'document' });
@@ -23,6 +25,9 @@ export function useVoiceRecorder(onRecorded: (voice: { uri: string; seconds: num
   const [hint, setHint] = useState(false);
   // Le doigt peut se lever avant que le micro soit prêt.
   const held = useRef(false);
+  // Le geste garde les fonctions de son départ : l'annulation se lit dans une référence.
+  const cancelled = useRef(false);
+  const [cancelling, setCancelling] = useState(false);
   const startedAt = useRef<number | null>(null);
 
   const recording = seconds !== null;
@@ -45,6 +50,8 @@ export function useVoiceRecorder(onRecorded: (voice: { uri: string; seconds: num
   const start = async () => {
     if (held.current || startedAt.current) return;
     held.current = true;
+    cancelled.current = false;
+    setCancelling(false);
     setHint(false);
     try {
       if (!(await getRecordingPermissionsAsync()).granted) {
@@ -74,7 +81,17 @@ export function useVoiceRecorder(onRecorded: (voice: { uri: string; seconds: num
     }
   };
 
-  const finish = async (keep: boolean) => {
+  const slide = (dx: number) => {
+    const next = dx < CANCEL_AT;
+    if (next === cancelled.current) return;
+    cancelled.current = next;
+    setCancelling(next);
+    Haptics.selectionAsync();
+  };
+
+  /** `released` : le doigt s'est levé. Faux si le téléphone a interrompu le geste. */
+  const finish = async (released: boolean) => {
+    const keep = released && !cancelled.current;
     held.current = false;
     if (!startedAt.current) return;
     const length = Math.round((Date.now() - startedAt.current) / 1000);
@@ -89,5 +106,5 @@ export function useVoiceRecorder(onRecorded: (voice: { uri: string; seconds: num
     if (keep && long && recorder.uri) onRecorded({ uri: recorder.uri, seconds: length });
   };
 
-  return { recording, seconds: seconds ?? 0, hint, start, finish };
+  return { recording, seconds: seconds ?? 0, hint, cancelling, start, slide, finish };
 }

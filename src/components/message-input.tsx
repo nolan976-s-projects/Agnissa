@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -19,9 +18,6 @@ import { AppText } from './app-text';
 import { Icon } from './icon';
 import { ArrowUp, Mic } from './icons';
 import { Tap } from './tap';
-
-/** Glissement vers la gauche qui annule l'enregistrement. */
-const CANCEL_AT = -90;
 
 function RecordingDot() {
   const { colors } = useTheme();
@@ -44,7 +40,6 @@ interface MessageInputProps {
 export function MessageInput({ onText, onVoice, quickReplies }: MessageInputProps) {
   const { colors, dark } = useTheme();
   const [text, setText] = useState('');
-  const [cancelling, setCancelling] = useState(false);
   const voice = useVoiceRecorder(onVoice);
   const ready = text.trim() !== '';
 
@@ -52,20 +47,9 @@ export function MessageInput({ onText, onVoice, quickReplies }: MessageInputProp
     .minDistance(0)
     .shouldCancelWhenOutside(false)
     .runOnJS(true)
-    .onBegin(() => {
-      setCancelling(false);
-      voice.start();
-    })
-    .onUpdate(({ translationX }) => {
-      const next = translationX < CANCEL_AT;
-      if (next === cancelling) return;
-      setCancelling(next);
-      Haptics.selectionAsync();
-    })
-    .onFinalize((_, success) => {
-      voice.finish(success && !cancelling);
-      setCancelling(false);
-    });
+    .onBegin(voice.start)
+    .onUpdate(({ translationX }) => voice.slide(translationX))
+    .onFinalize((_, success) => voice.finish(success));
 
   const send = () => {
     onText(text);
@@ -100,11 +84,11 @@ export function MessageInput({ onText, onVoice, quickReplies }: MessageInputProp
             <AppText variant="strong">{formatSeconds(voice.seconds)}</AppText>
             <AppText
               variant="secondary"
-              color={cancelling ? 'dangerText' : 'secondary'}
+              color={voice.cancelling ? 'dangerText' : 'secondary'}
               numberOfLines={1}
               style={styles.flex}
             >
-              {cancelling ? 'Relâchez pour annuler' : 'Glissez à gauche pour annuler'}
+              {voice.cancelling ? 'Relâchez pour annuler' : 'Glissez à gauche pour annuler'}
             </AppText>
           </View>
         ) : (
