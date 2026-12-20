@@ -1,44 +1,60 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Project
-
-Agnissa: an app for at-home services for individuals ("Services à particulier à domicile"), targeting iOS, Android and web.
-
-The Expo app lives at the repo root: run every npm/npx command from there. `AGENTS.md` (imported below) holds the Expo rules: read it before writing Expo, EAS or React Native code, in particular its requirement to check the versioned Expo docs rather than rely on memory.
+Agnissa : app mobile de services à domicile à Mayotte. Deux modes sur un même compte : **Jobber** (fait le travail) et **Prestataire** (cherche de l'aide et paie). Le produit est décrit dans README.md.
 
 @AGENTS.md
 
-The code is still the `create-expo-app` starter: the Home and Explore screens are demo content, and there is no backend, data layer or auth yet.
+AGENTS.md contient les règles Expo : vérifier la doc Expo versionnée plutôt que sa mémoire, et ajouter une dépendance avec `npx expo install`.
 
-## Commands
+## Stack
+Expo (dernier SDK), React Native, TypeScript strict, Expo Router, TanStack Query, Zustand, react-hook-form + zod. Supabase et Stripe arriveront plus tard.
 
-From the repo root:
+## Phase actuelle : front end uniquement
+- Pas de Supabase ni de Stripe réels, aucune clé, aucun appel backend.
+- Les données fictives sont dans `src/mocks/`. Les écrans y accèdent uniquement par `src/services/`, qui contient les interfaces et l'implémentation mock.
+- Le paiement est simulé.
 
-```bash
-npm install
-npx expo start              # dev server; or npm run android / ios / web
-npx tsc --noEmit            # typecheck
-npx expo lint               # lint
-npx expo install <package>  # add a dependency (not npm install <package>)
-```
+## Commandes
+- `npx expo start` : lancer l'app
+- `npm run typecheck`, `npm run lint`, `npm test` : doivent passer avant chaque commit
 
-- ESLint is not set up yet (no config or dependency); `expo lint` is also what sets it up.
-- No test runner is configured.
-- `npm run reset-project` moves or deletes all of `src/` and `scripts/`, plus the demo images. Don't run it unless asked.
+## Structure
+- `src/app/` : routes Expo Router (uniquement écrans et layouts)
+- `src/components/` : interface réutilisable
+- `src/theme/` : tokens et thème clair/sombre
+- `src/domain/` : types et règles métier en fonctions pures testées
+- `src/services/` : accès aux données
+- `src/mocks/` et `assets/mock/` : démo
+- `docs/` : références à lire au besoin
 
-## Architecture
+## Conventions
+- Interface en français. Code en anglais, commentaires et commits en français.
+- Montants en centimes (entiers), affichés `45,00 €`.
+- Chaque liste prévoit les états plein, vide, chargement, erreur et hors connexion.
+- Tout fonctionne en clair et en sombre.
+- Accessibilité :
+  - zones tactiles d'au moins 44 px ;
+  - libellés sur les boutons-icônes ;
+  - contraste de 4,5:1 minimum ;
+  - respect de « Réduire les animations ».
+- Icônes lucide, jamais d'emoji.
 
-- **Routing**: `src/app/` contains only Expo Router screens and layouts. `_layout.tsx` sets the navigation theme, then renders the splash overlay and `AppTabs`, which is the actual navigator.
-- **Platform splits**: Metro picks `*.web.ts(x)` on web and the unsuffixed file on native. Keep the exports of both variants in sync.
-- **Tabs are declared twice**: `components/app-tabs.tsx` uses `NativeTabs` (trigger `name` is the route file name, PNG icons), while `components/app-tabs.web.tsx` uses the headless `expo-router/ui` tabs (explicit `href`). Adding a tab means a new file in `src/app/` plus an edit to both.
-- **Theming**: `constants/theme.ts` is the single source for `Colors` (light/dark), `Fonts`, `Spacing`, `BottomTabInset` and `MaxContentWidth`. Components read colors through `useTheme()`, or use `ThemedText` (`type`, `themeColor`) and `ThemedView` (`type` is a color key). A new color must be added to both `light` and `dark` to be part of `ThemeColor`. Web font families come from CSS variables in `global.css`.
-- **Color scheme**: prefer `@/hooks/use-color-scheme` over React Native's `useColorScheme`; its web variant returns `light` during hydration to match the server render (`web.output` is `server` in `app.json`).
-- **Tab bar overlap**: the tab bar overlays content, so screens add `BottomTabInset` to their bottom padding (it is 0 on web).
-- **Imports**: `@/*` maps to `src/*`, and `@/assets/*` to `assets/*`.
-- **Enabled experiments** (`app.json`): typed routes and React Compiler.
+## Références
+- `docs/regles-metier.md` : frais, cycle d'une prestation, contact, lieu, statuts, avis. À lire avant de toucher à `src/domain/` ou à un parcours.
+- `docs/design.md` : tokens, typographie, composants. À lire avant de toucher à l'interface.
+- Maquette : transmise depuis Claude Design. C'est la référence visuelle, mais ne copie pas son HTML.
 
-## Skills & Outils installés
-- Pour toute interface, animation ou composant UI, respecte les skills de design dans `.claude/skills/` (style Apple / mobile soigné).
-- Utilise `ponytail` pour limiter la consommation de tokens.
+## Skills (dans `.claude/skills/`)
+- Tout le code : `ponytail` (changement le plus petit qui résout la tâche, économise les tokens).
+- Nouvel écran ou nouvelle fonctionnalité : `mobile-taste`.
+- Navigation (onglets, routes, modales) : `mobile-nav-plan`.
+- Thème et tokens : `mobile-design-system`, en accord avec `docs/design.md`.
+- Animations et gestes : `animate-expo`, `gestures`, `apple-design`.
+- Vérifier un écran : `break-ui` (données extrêmes), `mobile-design-review`.
+- Revue de code : `ponytail-review`. Choix d'une librairie : `pick-ui-library`.
+- `ponytail-task-to-pr` publie sur GitHub : seulement si Nolan l'appelle.
+
+## À ne pas faire
+- Ne dis jamais « Provider ».
+- N'invente pas de règle métier : ajoute un `TODO(décision)` et signale-le.
+- Pas de photos de vraies personnes identifiables.

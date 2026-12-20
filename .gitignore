@@ -201,3 +201,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Exports HTML de la maquette (trop lourds pour GitHub)
+/docs/maquette/*.html

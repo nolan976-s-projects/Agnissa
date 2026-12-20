@@ -61,7 +61,7 @@ La maquette de référence est sur Claude Design : « Agnissa, maquette v0 ». E
 - **Base de données, authentification, fichiers et messagerie temps réel** : Supabase (projet pas encore créé).
 - **Paiements, argent gardé et versements** : Stripe (Stripe Connect pour les jobbers). Stripe accepte les entreprises de Mayotte, avec la France comme pays.
 
-Les détails et les règles de développement sont dans [CLAUDE.md](CLAUDE.md).
+Règles de travail pour Claude : [CLAUDE.md](CLAUDE.md). Règles métier détaillées : [docs/regles-metier.md](docs/regles-metier.md). Design : [docs/design.md](docs/design.md).
 
 ## Statut
 
