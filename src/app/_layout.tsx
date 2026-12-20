@@ -52,7 +52,11 @@ export default function RootLayout() {
               animation: 'simple_push',
               animationDuration: duration.screen,
             }}
-          />
+          >
+            {/* La photo touchée grandit : la page apparaît en fondu derrière elle. */}
+            <Stack.Screen name="jobber/listing/[id]" options={{ animation: 'fade' }} />
+            <Stack.Screen name="person/[id]" options={{ animation: 'fade' }} />
+          </Stack>
         )}
         <ToastHost />
       </QueryClientProvider>

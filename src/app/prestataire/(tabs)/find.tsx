@@ -18,6 +18,7 @@ import { Button } from '@/components/button';
 import { asOptions, Chips } from '@/components/chip';
 import { IconButton } from '@/components/icon-button';
 import { SlidersHorizontal } from '@/components/icons';
+import { usePhotoOrigin } from '@/components/photo-hero';
 import { TabHeader } from '@/components/screen';
 import { SearchField } from '@/components/search-field';
 import { Sheet } from '@/components/sheet';
@@ -57,6 +58,7 @@ function FanCard({
   const { colors } = useTheme();
   const flat = useReducedMotion();
   const portrait = jobber.portrait ?? jobber.avatar;
+  const { ref, open } = usePhotoOrigin(portrait, radius.control);
   const card = useAnimatedStyle(() => {
     const ratio = Math.max(-1, Math.min(1, index - scrollX.get() / STEP));
     const away = Math.abs(ratio);
@@ -111,11 +113,13 @@ function FanCard({
   return (
     <Animated.View style={[styles.card, card]}>
       {portrait ? (
-        <Photo
-          photo={portrait}
-          contentPosition={{ top: '20%', left: '50%' }}
-          style={styles.portrait}
-        />
+        <View ref={ref} collapsable={false} style={styles.portrait}>
+          <Photo
+            photo={portrait}
+            contentPosition={{ top: '20%', left: '50%' }}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
       ) : (
         <View style={[styles.portrait, styles.initial, { backgroundColor: colors.soft }]}>
           <AppText variant="amount" color="primary" style={styles.big} maxFontSizeMultiplier={1}>
@@ -135,7 +139,9 @@ function FanCard({
           small
           variant="secondary"
           title="Voir le profil"
-          onPress={() => router.push({ pathname: '/person/[id]', params: { id: jobber.id } })}
+          onPress={() =>
+            open(() => router.push({ pathname: '/person/[id]', params: { id: jobber.id } }))
+          }
         />
       </View>
     </Animated.View>
@@ -305,7 +311,7 @@ const styles = StyleSheet.create({
   main: { flex: 1, paddingTop: 12, paddingBottom: 84 },
   fan: { gap: 4, paddingTop: 6, paddingBottom: 32 },
   card: { width: CARD, padding: 6, borderRadius: radius.card },
-  portrait: { flex: 1, minHeight: 140, borderRadius: radius.control },
+  portrait: { flex: 1, minHeight: 140, borderRadius: radius.control, overflow: 'hidden' },
   initial: {
     alignItems: 'center',
     justifyContent: 'center',

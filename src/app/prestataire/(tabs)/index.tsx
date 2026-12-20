@@ -16,7 +16,7 @@ import { SnapRow } from '@/components/snap-row';
 import { ErrorMessage, OfflineBanner, RowsSkeleton } from '@/components/states';
 import { validationTimeLeft } from '@/domain/booking';
 import { dashboardOf } from '@/domain/dashboard';
-import { formatTimeLeft, formatWhen } from '@/domain/format';
+import { formatTimeLeft, formatWhen, ofName } from '@/domain/format';
 import { openWithAccount, useAccount } from '@/hooks/use-account';
 import { useList } from '@/hooks/use-list';
 import { useNow } from '@/hooks/use-now';
@@ -121,7 +121,7 @@ export default function PrestataireHome() {
                 <Row
                   key={b.id}
                   photo={b.listing.photos[0] ?? ''}
-                  title={`Travail de ${b.jobber.name} à valider`}
+                  title={`Travail ${ofName(b.jobber.name)} à valider`}
                   subtitle={b.listing.title}
                   note={`Il reste ${formatTimeLeft(validationTimeLeft(b, now))}`}
                   onPress={() =>

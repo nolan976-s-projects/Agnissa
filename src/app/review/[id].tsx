@@ -12,7 +12,7 @@ import { Screen } from '@/components/screen';
 import { StarInput } from '@/components/stars';
 import { PageStates } from '@/components/states';
 import { Success } from '@/components/success';
-import { formatDate } from '@/domain/format';
+import { formatDate, ofName } from '@/domain/format';
 import { useAction } from '@/hooks/use-action';
 import { services } from '@/services';
 import { homeOf } from '@/state/session';
@@ -41,7 +41,7 @@ export default function Review() {
     return (
       <Success
         title="Avis publié"
-        body={`Merci. Il apparaît maintenant sur le profil de ${other.name}.`}
+        body={`Merci. Il apparaît maintenant sur le profil ${ofName(other.name)}.`}
       >
         <Button title="Terminer" onPress={() => router.dismissTo(homeOf(booking.role))} />
       </Success>
@@ -93,7 +93,7 @@ export default function Review() {
         maxLength={400}
         value={comment}
         onChangeText={setComment}
-        helper={`Visible sur le profil de ${other.name}, avec votre prénom.`}
+        helper={`Visible sur le profil ${ofName(other.name)}, avec votre prénom.`}
       />
     </Screen>
   );

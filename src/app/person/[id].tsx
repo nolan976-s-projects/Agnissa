@@ -33,7 +33,7 @@ import { Tap } from '@/components/tap';
 import { toast } from '@/components/toast';
 import { canBeChosen } from '@/domain/booking';
 import { placeLabel } from '@/domain/communes';
-import { formatPrice, formatRating, formatTenure, formatWhen } from '@/domain/format';
+import { formatPrice, formatRating, formatTenure, formatWhen, ofName } from '@/domain/format';
 import type { ImageRef } from '@/domain/types';
 import { openWithAccount, useAccount } from '@/hooks/use-account';
 import { useAction } from '@/hooks/use-action';
@@ -315,7 +315,7 @@ export default function Person() {
         }}
       >
         {portrait ? (
-          <PhotoHero photo={portrait} height={HERO} label={`Photo de ${person.name}`}>
+          <PhotoHero photo={portrait} height={HERO} label={`Photo ${ofName(person.name)}`}>
             {title}
           </PhotoHero>
         ) : (

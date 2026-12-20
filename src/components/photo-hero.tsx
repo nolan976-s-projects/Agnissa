@@ -45,10 +45,12 @@ interface PhotoHeroProps {
   height: number;
   label: string;
   children?: ReactNode;
+  /** Le contenu posé dessus attend la fin de l'animation, au lieu d'apparaître en fondu. */
+  after?: boolean;
 }
 
 /** Grande photo en haut d'une page de détail. Doit être placée tout en haut de l'écran. */
-export function PhotoHero({ photo, height, label, children }: PhotoHeroProps) {
+export function PhotoHero({ photo, height, label, children, after }: PhotoHeroProps) {
   const { width } = useWindowDimensions();
   const [from] = useState(() => (origin?.photo === photo ? origin : null));
   const progress = useSharedValue(from ? 0 : 1);
@@ -70,7 +72,9 @@ export function PhotoHero({ photo, height, label, children }: PhotoHeroProps) {
       borderRadius: between(from.radius, 0),
     };
   });
-  const overlay = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const overlay = useAnimatedStyle(() => ({
+    opacity: after && progress.get() < 1 ? 0 : progress.get(),
+  }));
   return (
     <View style={[styles.hero, { height }]}>
       <Animated.View style={[styles.frame, frame]}>
