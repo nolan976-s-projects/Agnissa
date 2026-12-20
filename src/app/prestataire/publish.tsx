@@ -48,7 +48,7 @@ export default function Publish() {
   // La commune du compte est proposée d'avance.
   const draft = { ...saved, commune: saved.commune || (account?.user.place.commune ?? '') };
   const [step, setStep] = useState(category ? 2 : 1);
-  const [forward, setForward] = useState(true);
+  const [forward, setForward] = useState<boolean | null>(null);
   /** Copie d'avant une modification lancée depuis la relecture. */
   const [before, setBefore] = useState<Draft | null>(null);
   const [published, setPublished] = useState<string | null>(null);
@@ -144,7 +144,12 @@ export default function Publish() {
       >
         <Animated.View
           key={`${step}-${editing}`}
-          entering={(forward ? FadeInRight : FadeInLeft).duration(duration.screen)}
+          // La première étape arrive déjà avec la page.
+          entering={
+            forward === null
+              ? undefined
+              : (forward ? FadeInRight : FadeInLeft).duration(duration.screen)
+          }
           style={styles.step}
         >
           <View style={styles.title}>

@@ -25,6 +25,7 @@ import {
   formatWhen,
   mayotteDate,
   ofName,
+  tidy,
 } from '../format';
 import { CONTACT_BAN, LEGAL_WARNING_BODY } from '../legal';
 import {
@@ -245,6 +246,13 @@ describe('formulaires', () => {
     };
     expect(signUpSchema.safeParse(form).success).toBe(true);
     expect(signUpSchema.safeParse({ ...form, accepted: false }).success).toBe(false);
+  });
+});
+
+describe('textes', () => {
+  it('garde la ponctuation et les heures sur la même ligne', () => {
+    expect(tidy('« Prêt » à 14 h ?')).toBe('«\u00A0Prêt\u00A0» à 14\u00A0h\u00A0?');
+    expect(tidy('14 heures')).toBe('14 heures');
   });
 });
 

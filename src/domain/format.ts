@@ -1,6 +1,11 @@
 import type { Cents, IsoDate, Pricing, Rating } from './types';
 
 const NBSP = '\u00a0';
+
+/** Ponctuation, guillemets, euros et heures ne passent jamais seuls à la ligne. */
+export const tidy = (text: string): string =>
+  text.replace(/ (?=[?!:;»€%])|(?<=«) |(?<=\d) (?=h\b)/g, NBSP);
+
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
 const MONTHS = [
   'janvier',

@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { ToastHost } from '@/components/toast';
 import { services } from '@/services';
@@ -37,6 +38,7 @@ function useStorageReady() {
 export default function RootLayout() {
   const { colors, dark } = useTheme();
   const ready = useStorageReady();
+  const still = useReducedMotion();
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
@@ -49,7 +51,8 @@ export default function RootLayout() {
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: colors.background },
-              animation: 'simple_push',
+              // « Réduire les animations » : un fondu remplace le glissement.
+              animation: still ? 'fade' : 'simple_push',
               animationDuration: duration.screen,
             }}
           >

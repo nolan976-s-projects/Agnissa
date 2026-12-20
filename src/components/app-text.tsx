@@ -1,5 +1,7 @@
+import { Children } from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
 
+import { tidy } from '@/domain/format';
 import type { ColorName } from '@/theme/tokens';
 import { useTheme } from '@/theme/use-theme';
 
@@ -29,6 +31,7 @@ export function AppText({
   color = 'text',
   center,
   style,
+  children,
   ...props
 }: AppTextProps) {
   const { colors } = useTheme();
@@ -45,6 +48,8 @@ export function AppText({
         center && { textAlign: 'center' },
         style,
       ]}
-    />
+    >
+      {Children.map(children, (child) => (typeof child === 'string' ? tidy(child) : child))}
+    </Text>
   );
 }
